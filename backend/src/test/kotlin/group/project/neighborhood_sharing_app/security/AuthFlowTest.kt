@@ -28,7 +28,7 @@ class AuthFlowTest(
     }
 
     private val registerRequest =
-        RegisterRequest(firstName = "Jan", lastName = "Kowalksi", email = "admin@sigma.pl", password = "zaq1@WSX")
+        RegisterRequest(firstName = "Jan", lastName = "Kowalksi", email = "admin@sigma.pl", password = "zaq1@WSX", apartmentNumber = "10")
 
     @Test
     fun `registers, returns token and unlocks protected endpoints`() {
@@ -53,7 +53,7 @@ class AuthFlowTest(
         val validRequest = LoginRequest(email = "admin@sigma.pl", password = "zaq1@WSX")
         val invalidRequest = LoginRequest("admin@sigma.pl", "zleHaslo")
 
-        postJson("/api/auth/register", registerRequest)
+        postJson("/api/auth/register", registerRequest).andExpect { status { isCreated() } }
         postJson("/api/auth/login", validRequest).andExpect { status { isOk() } }
         postJson("/api/auth/login", invalidRequest).andExpect { status { isUnauthorized() } }
     }

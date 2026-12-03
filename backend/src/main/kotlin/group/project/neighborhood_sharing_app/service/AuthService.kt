@@ -28,9 +28,9 @@ class AuthService(
 
         val user = User(
             neighborhood = null,
-            firstName = request.firstName,
-            lastName = request.lastName,
-            apartmentNumber = null,
+            firstName = request.firstName.trim(),
+            lastName = request.lastName.trim(),
+            apartmentNumber = request.apartmentNumber.trim(),
             email = normalizedEmail,
             passwordHash = passwordEncoder.encode(request.password) ?: error("Failed to encrypt password")
         )

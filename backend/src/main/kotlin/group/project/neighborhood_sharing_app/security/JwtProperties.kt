@@ -6,7 +6,7 @@ import java.time.Duration
 @ConfigurationProperties(prefix = "app.security.jwt")
 data class JwtProperties(
 	val secret: String,
-	val expiration: Duration = Duration.ofMinutes(60),
+	val expiration: Duration = Duration.ofDays(14),
 ) {
 	init {
 		require(secret.toByteArray().size >= 32) {

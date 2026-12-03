@@ -14,11 +14,12 @@ data class RegisterRequest(
 	@field:NotBlank val firstName: String,
 	@field:NotBlank val lastName: String,
 	@field:Email @field:NotBlank val email: String,
-	@field:Size(min = 8) @field:NotBlank val password: String
+	@field:Size(min = 8) @field:NotBlank val password: String,
+	@field:NotBlank val apartmentNumber: String,
 )
 
 data class LoginRequest(
-	@field:NotBlank @field:Email val email: String, @field:Size(min = 8) @field:NotBlank val password: String
+	@field:NotBlank @field:Email val email: String, @field:NotBlank val password: String
 )
 
 data class TokenResponse(
