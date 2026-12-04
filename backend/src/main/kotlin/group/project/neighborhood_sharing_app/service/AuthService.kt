@@ -5,6 +5,7 @@ import group.project.neighborhood_sharing_app.controller.RegisterRequest
 import group.project.neighborhood_sharing_app.entity.User
 import group.project.neighborhood_sharing_app.repository.UserRepository
 import group.project.neighborhood_sharing_app.security.JwtTokenService
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
@@ -35,7 +36,14 @@ class AuthService(
             passwordHash = passwordEncoder.encode(request.password) ?: error("Failed to encrypt password")
         )
 
-        val savedUser = userRepository.save(user)
+        val savedUser = try {
+            userRepository.save(user)
+        } catch (ex: DataIntegrityViolationException) {
+            if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
+                throw ResponseStatusException(HttpStatus.CONFLICT, "Email already in use", ex)
+            }
+            throw ex
+        }
         return jwtTokenService.generateToken(savedUser)
     }
 
