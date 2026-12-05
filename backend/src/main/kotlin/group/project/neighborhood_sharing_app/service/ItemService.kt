@@ -46,14 +46,13 @@ class ItemService(
             ?: throw ResponseStatusException(HttpStatus.FORBIDDEN, "User is not assigned to a neighborhood")
 
         if ((from == null) != (to == null)) {
-            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Both 'od' and 'do' must be provided together")
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Both 'from' and 'to' must be provided together")
         }
         if (from != null && !from.isBefore(to)) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "'from' must be before 'to'")
         }
 
         val blockingStatuses = listOf(
-            RentalStatus.PENDING,
             RentalStatus.ACCEPTED,
             RentalStatus.HANDED_OVER
         )
