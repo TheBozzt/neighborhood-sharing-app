@@ -59,11 +59,18 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      # Run Tests
+      - name: Run tests and calculate coverage
+        run: ./gradlew test jacocoTestReport
 
-      # Calculate test coverage
-
-      # Publish test report
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-and-coverage-reports
+          path: |
+            backend/build/reports/jacoco/test/html
+            backend/build/reports/tests/test
+          retention-days: 7
 
       - name: Build JAR
         run: ./gradlew build
