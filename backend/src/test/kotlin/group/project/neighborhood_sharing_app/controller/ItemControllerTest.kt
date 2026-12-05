@@ -16,11 +16,13 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.Instant
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 class ItemControllerTest(
     @Autowired private val mockMvc: MockMvc,
     @Autowired private val em: EntityManager,
