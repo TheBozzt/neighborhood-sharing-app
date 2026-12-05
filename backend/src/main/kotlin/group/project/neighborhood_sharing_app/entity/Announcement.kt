@@ -14,11 +14,11 @@ import java.time.Instant
 @Entity
 @Table(name = "announcement")
 class Announcement(
-    @ManyToOne()
+    @ManyToOne(optional = false)
     @JoinColumn(name = "neighborhood_id")
     var neighborhood: Neighborhood,
 
-    @ManyToOne()
+    @ManyToOne(optional = false)
     @JoinColumn(name = "author_id")
     var user : User,
 
