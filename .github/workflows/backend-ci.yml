@@ -18,19 +18,17 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  WORKING_DIR: ./backend
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}/backend
 
-jobs:
-  # Static analysis job
+defaults:
+  run:
+    working-directory: ./backend
 
+jobs:
   test-and-build:
     name: Tests and build JAR
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ${{ env.WORKING_DIR }}
     permissions:
       contents: read
       pull-requests: write
@@ -67,6 +65,9 @@ jobs:
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
+
+      - name: Static analysis
+        run: ./gradlew spotlessCheck
 
       - name: Run tests and calculate coverage
         run: ./gradlew test jacocoTestReport
