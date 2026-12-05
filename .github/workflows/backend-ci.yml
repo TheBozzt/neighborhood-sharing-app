@@ -2,9 +2,15 @@ name: Backend CI
 
 on:
   push:
+    branches: [ main ]
     paths:
       - 'backend/**'
       - '.github/workflows/backend-ci.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  workflow_dispatch:
 
 # Cancel older pipeline
 concurrency:
@@ -25,6 +31,9 @@ jobs:
     defaults:
       run:
         working-directory: ${{ env.WORKING_DIR }}
+    permissions:
+      contents: read
+      pull-requests: write
 
     services:
       postgres:
@@ -62,8 +71,18 @@ jobs:
       - name: Run tests and calculate coverage
         run: ./gradlew test jacocoTestReport
 
+      - name: Show coverage
+        if: ${{ !cancelled() }}
+        uses: madrapps/jacoco-report@v1.8.0
+        with:
+          paths: ${{ github.workspace }}/backend/build/reports/jacoco/test/jacocoTestReport.xml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          comment-type: both
+          title: Test coverage
+          update-comment: true
+
       - name: Upload test and coverage reports
-        if: always()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: test-and-coverage-reports
