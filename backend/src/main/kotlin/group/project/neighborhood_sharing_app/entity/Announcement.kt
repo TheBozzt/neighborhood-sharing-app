@@ -19,13 +19,13 @@ class Announcement(
     var neighborhood: Neighborhood,
 
     @ManyToOne()
-    @JoinColumn(name = "authorId")
+    @JoinColumn(name = "author_id")
     var user : User,
 
-    @Column(name = "Content", nullable = false)
+    @Column(name = "content", nullable = false)
     var content : String,
 
-    @Column(name = "Created_at", nullable = false)
+    @Column(name = "created_at", nullable = false)
     var createdAt : Instant = Instant.now()
 
 
