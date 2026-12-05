@@ -26,7 +26,7 @@ class Item(  @ManyToOne(optional = false)
              @Column(name = "name", nullable = false)
              var name: String,
 
-             @Column(name = "condition_description")
+             @Column(name = "condition_description", columnDefinition = "text")
              var conditionDescription: String? = null,
 
              @Column(name = "hidden", nullable = false)
@@ -35,8 +35,8 @@ class Item(  @ManyToOne(optional = false)
              @Column(name = "archived", nullable = false)
              var archived: Boolean = false,
 
-             @Column(name = "photo_urls")
-             var photoUrls: String? = null,) {
+             @Column(name = "photo_urls", columnDefinition = "text")
+             var photoUrls: String? = null) {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null
