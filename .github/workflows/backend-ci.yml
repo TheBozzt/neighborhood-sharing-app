@@ -114,7 +114,7 @@ jobs:
       - name: Build and push Docker image
         run: |
           IMAGE="${REGISTRY}/${IMAGE_NAME}"
-          IMAGE=${IMAGE,,}"
+          IMAGE="${IMAGE,,}"
           ./gradlew bootBuildImage --imageName="$IMAGE:latest"
           docker tag "$IMAGE:latest" "$IMAGE:${{ github.sha }}"
           docker push "$IMAGE:latest"
