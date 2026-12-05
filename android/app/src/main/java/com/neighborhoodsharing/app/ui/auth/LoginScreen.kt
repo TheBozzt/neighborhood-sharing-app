@@ -162,8 +162,8 @@ fun LoginScreen(
                     when {
                         trimmedEmail.isEmpty() || !trimmedEmail.contains("@") ->
                             errorMessage = "Podaj poprawny adres e-mail."
-                        password.length < 8 ->
-                            errorMessage = "Hasło musi mieć co najmniej 8 znaków."
+                        password.isBlank() ->
+                            errorMessage = "Hasło nie może być puste."
                         else -> onLoginClick(trimmedEmail, password)
                     }
                 },
