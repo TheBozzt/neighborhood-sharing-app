@@ -22,7 +22,7 @@ class Announcement(
     @JoinColumn(name = "author_id")
     var user : User,
 
-    @Column(name = "content", nullable = false)
+    @Column(name = "content", nullable = false, columnDefinition = "text")
     var content : String,
 
     @Column(name = "created_at", nullable = false)
