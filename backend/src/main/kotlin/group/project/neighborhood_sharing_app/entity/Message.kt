@@ -22,7 +22,7 @@ class Message(
     @JoinColumn(name = "author_id")
     var author: User,
 
-    @Column(name = "content")
+    @Column(name = "content", columnDefinition = "text")
     var content: String?,
 
     @Column(name = "attachment_url")
