@@ -9,5 +9,19 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql
+
+  backend:
+    image: ghcr.io/thebozzt/neighborhood-sharing-app/backend:latest
+    pull_policy: always
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/sharing
+      SPRING_DATASOURCE_USERNAME: sharing
+      SPRING_DATASOURCE_PASSWORD: sharing
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:

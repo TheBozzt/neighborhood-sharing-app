@@ -2,9 +2,15 @@ name: Backend CI
 
 on:
   push:
+    branches: [ main ]
     paths:
       - 'backend/**'
       - '.github/workflows/backend-ci.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  workflow_dispatch:
 
 # Cancel older pipeline
 concurrency:
@@ -12,34 +18,20 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  WORKING_DIR: ./backend
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}/backend
 
-jobs:
-  # Static analysis job
+defaults:
+  run:
+    working-directory: ./backend
 
+jobs:
   test-and-build:
     name: Tests and build JAR
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ${{ env.WORKING_DIR }}
-
-    services:
-      postgres:
-        image: postgres:18
-        env:
-          POSTGRES_DB: sharing
-          POSTGRES_USER: sharing
-          POSTGRES_PASSWORD: sharing
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U sharing"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
+    permissions:
+      contents: read
+      pull-requests: write
 
     steps:
       - name: Checkout repository
@@ -59,39 +51,71 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      # Run Tests
+      - name: Static analysis
+        run: ./gradlew spotlessCheck
 
-      # Calculate test coverage
+      - name: Run tests and calculate coverage
+        run: ./gradlew test jacocoTestReport
 
-      # Publish test report
+      - name: Show coverage
+        if: ${{ !cancelled() }}
+        uses: madrapps/jacoco-report@v1.8.0
+        with:
+          paths: ${{ github.workspace }}/backend/build/reports/jacoco/test/jacocoTestReport.xml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          comment-type: both
+          title: Test coverage
+          update-comment: true
 
-      - name: Build JAR
-        run: ./gradlew build
-
-      # Save artifact on main for Docker
-      - name: Upload JAR artifact
-        if: github.ref == 'refs/heads/main'
+      - name: Upload test and coverage reports
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: backend-jar
-          path: backend/build/libs/*-SNAPSHOT.jar
-          retention-days: 1
+          name: test-and-coverage-reports
+          path: |
+            backend/build/reports/jacoco/test/html
+            backend/build/reports/tests/test
+          retention-days: 7
 
-#   docker:
-#     name: Build & Push Docker Image
-#     needs: [ test-and-build ]
-#     if: github.ref == 'refs/heads/main'
-#     runs-on: ubuntu-latest
-#     permissions:
-#       contents: read
-#       packages: write
-#
-#     steps:
-#       - name: Checkout repository
-#         uses: actions/checkout@v4
-#
-#       - name: Download JAR artifact
-#         uses: actions/download-artifact@v4
-#         with:
-#           name: backend-jar
-#           path: backend/build/libs
+  docker:
+    name: Build & Push Docker Image
+    needs: [ test-and-build ]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build and push Docker image
+        run: |
+          IMAGE="${REGISTRY}/${IMAGE_NAME}"
+          IMAGE="${IMAGE,,}"
+          ./gradlew bootBuildImage --imageName="$IMAGE:latest"
+          docker tag "$IMAGE:latest" "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}"

@@ -1,6 +1,7 @@
 package group.project.neighborhood_sharing_app.security
 
 import com.jayway.jsonpath.JsonPath
+import group.project.neighborhood_sharing_app.TestcontainersConfiguration
 import group.project.neighborhood_sharing_app.controller.LoginRequest
 import group.project.neighborhood_sharing_app.controller.RegisterRequest
 import group.project.neighborhood_sharing_app.repository.UserRepository
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
@@ -17,6 +19,7 @@ import tools.jackson.databind.ObjectMapper
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(TestcontainersConfiguration::class)
 class AuthFlowTest(
     @Autowired private val mockMvc: MockMvc,
     @Autowired private val userRepository: UserRepository,
