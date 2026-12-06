@@ -13,16 +13,14 @@ interface ItemRepository : JpaRepository<Item, Long> {
         WHERE i.neighborhood.id = :neighborhoodId
           AND i.hidden = false
           AND i.archived = false
-          AND (:q IS NULL OR LOWER(i.name) LIKE LOWER(CONCAT('%', :q, '%')))
-          AND (:categoryId IS NULL OR i.category.id = :categoryId)
-          AND (
-            :from IS NULL OR :to IS NULL OR NOT EXISTS (
-              SELECT r FROM Rental r
-              WHERE r.item = i
-                AND r.status IN :blockingStatuses
-                AND r.periodStart < :to
-                AND r.periodEnd > :from
-            )
+          AND LOWER(i.name) LIKE LOWER(CONCAT('%', COALESCE(:q, ''), '%'))
+          AND i.category.id = COALESCE(:categoryId, i.category.id)
+          AND NOT EXISTS (
+            SELECT r FROM Rental r
+            WHERE r.item = i
+              AND r.status IN :blockingStatuses
+              AND r.periodStart < COALESCE(:to, r.periodStart)
+              AND r.periodEnd > COALESCE(:from, r.periodEnd)
           )
         """
     )

@@ -1,10 +1,7 @@
 package group.project.neighborhood_sharing_app.controller
 
-import group.project.neighborhood_sharing_app.entity.Category
-import group.project.neighborhood_sharing_app.entity.Item
-import group.project.neighborhood_sharing_app.entity.Neighborhood
-import group.project.neighborhood_sharing_app.entity.Rental
-import group.project.neighborhood_sharing_app.entity.User
+import group.project.neighborhood_sharing_app.TestcontainersConfiguration
+import group.project.neighborhood_sharing_app.entity.*
 import group.project.neighborhood_sharing_app.enums.AccountStatus
 import group.project.neighborhood_sharing_app.enums.RentalStatus
 import group.project.neighborhood_sharing_app.enums.UserRole
@@ -15,6 +12,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import org.springframework.transaction.annotation.Transactional
@@ -24,6 +22,7 @@ import java.time.Instant
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
+@Import(TestcontainersConfiguration::class)
 class ItemControllerTest(
     @Autowired private val mockMvc: MockMvc,
     @Autowired private val em: EntityManager,
@@ -91,7 +90,7 @@ class ItemControllerTest(
             val n = persistNeighborhood("Neighborhood A")
             val guest = persistUser("guest@test.pl", n, role = UserRole.GUEST)
             jwtTokenService.generateToken(guest)
-        }!!
+        }
 
         mockMvc.get("/api/items") {
             header("Authorization", "Bearer $token")
@@ -103,7 +102,7 @@ class ItemControllerTest(
         val token = tx.execute {
             val resident = persistUser("homeless@test.pl", neighborhood = null, role = UserRole.RESIDENT)
             jwtTokenService.generateToken(resident)
-        }!!
+        }
 
         mockMvc.get("/api/items") {
             header("Authorization", "Bearer $token")
@@ -116,7 +115,7 @@ class ItemControllerTest(
             val n = persistNeighborhood("Neighborhood A")
             val resident = persistUser("dates@test.pl", n)
             jwtTokenService.generateToken(resident)
-        }!!
+        }
 
         mockMvc.get("/api/items?from=2026-12-05T10:00:00Z") {
             header("Authorization", "Bearer $token")
@@ -172,7 +171,7 @@ class ItemControllerTest(
             ).also { em.persist(it) }
 
             jwtTokenService.generateToken(resident) to tools.id!!
-        }!!
+        }
 
         // All visible, non-archived items in own neighborhood
         mockMvc.get("/api/items") {
