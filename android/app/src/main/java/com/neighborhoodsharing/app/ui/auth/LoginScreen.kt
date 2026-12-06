@@ -1,5 +1,6 @@
 package com.neighborhoodsharing.app.ui.auth
 
+import android.util.Patterns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -160,7 +161,7 @@ fun LoginScreen(
                 onClick = {
                     val trimmedEmail = email.trim()
                     when {
-                        trimmedEmail.isEmpty() || !trimmedEmail.contains("@") ->
+                        !Patterns.EMAIL_ADDRESS.matcher(trimmedEmail).matches() ->
                             errorMessage = "Podaj poprawny adres e-mail."
                         password.isBlank() ->
                             errorMessage = "Hasło nie może być puste."

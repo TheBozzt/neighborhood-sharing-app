@@ -1,5 +1,6 @@
 package com.neighborhoodsharing.app.ui.auth
 
+import android.util.Patterns
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -273,7 +274,7 @@ fun RegisterScreen(
                             errorMessage = "Podaj imię i nazwisko."
                         trimmedApartment.isEmpty() ->
                             errorMessage = "Podaj numer mieszkania."
-                        trimmedEmail.isEmpty() || !trimmedEmail.contains("@") ->
+                        !Patterns.EMAIL_ADDRESS.matcher(trimmedEmail).matches() ->
                             errorMessage = "Podaj poprawny adres e-mail."
                         password.length < 8 ->
                             errorMessage = "Hasło musi mieć co najmniej 8 znaków."

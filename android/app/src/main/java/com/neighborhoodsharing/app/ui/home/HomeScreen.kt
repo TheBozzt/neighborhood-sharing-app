@@ -158,12 +158,24 @@ fun CatalogItemCard(item: CatalogItemPreview) {
                 )
             }
 
-            AssistChip(
-                onClick = { },
-                label = {
-                    Text(if (item.isAvailable) "Wolny" else "Zajęty")
+            Badge(
+                containerColor = if (item.isAvailable) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.errorContainer
                 },
-            )
+                contentColor = if (item.isAvailable) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onErrorContainer
+                },
+            ) {
+                Text(
+                    text = if (item.isAvailable) "Wolny" else "Zajęty",
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
         }
     }
 }
