@@ -13,8 +13,10 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
+import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.Instant
@@ -215,5 +217,38 @@ class ItemControllerTest(
             status { isOk() }
             jsonPath("$.length()") { value(2) }
         }
+    }
+
+    @Test
+    fun `resident creates item in own neighborhood`() {
+        val n = persistNeighborhood("A")
+        val user = persistUser("test@test.pl", n)
+        val category = Category(name = "Tools").also { em.persist(it) }
+        val token = jwtTokenService.generateToken(user)
+
+        mockMvc.post("/api/items") {
+            header("Authorization", "Bearer $token")
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name":"Wiertarka","categoryId":${category.id}}"""
+        }.andExpect {
+            status { isCreated() }
+            jsonPath("$.name") { value("Wiertarka") }
+            jsonPath("$.ownerId") { value(user.id) }
+            jsonPath("$.neighborhoodId") { value(n.id) }
+        }
+    }
+
+    @Test
+    fun `rejects blank name with 400`() {
+        val n = persistNeighborhood("A")
+        val user = persistUser("test@test.pl", n)
+        val category = Category(name = "Tools").also { em.persist(it) }
+        val token = jwtTokenService.generateToken(user)
+
+        mockMvc.post("/api/items") {
+            header("Authorization", "Bearer $token")
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"name":"  ","categoryId":${category.id}}"""
+        }.andExpect {  status { isBadRequest() } }
     }
 }
